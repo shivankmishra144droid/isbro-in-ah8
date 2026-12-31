@@ -873,4 +873,4 @@ async function begin() {
   if (SHORTCUT) await offerApp()
   if (passcode) boot(); else askPasscode()
 }
-begin()
+addEventListener('DOMContentLoaded', begin)              // once card.js is there too: askPasscode needs it
