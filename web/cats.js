@@ -33,6 +33,7 @@ function catPins() {
     el.onclick = () => {
       const now = Date.now(), twice = now - (el.tapped ?? 0) < 900
       if (name === 'Curie' && twice) return playScene(pickScene(true))                       // she is always up for a scene
+      if (name === 'Diana' && twice) return playPlot(true)                                   // web/diana.js
       if (el.matches('.rage, .rubs, .burps')) return
       el.tapped = now
       const act = { Marx: 'rubs', Curie: 'burps', Diana: 'rage' }[name] ?? 'hop'

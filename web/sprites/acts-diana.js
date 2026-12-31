@@ -1,0 +1,2 @@
+// Made by art/diana.py: each pose, its first frame and how many it has.
+Object.assign(POSES, {"d": {"sit": [0, 2], "blink": [2, 1], "sly": [3, 2], "evil": [5, 2], "open": [7, 1], "full": [8, 2], "lick": [10, 2], "walk": [12, 4], "stalk": [16, 4], "sniff": [20, 2], "bite": [22, 2], "swipe": [24, 2], "push": [26, 2], "leap": [28, 1]}, "f": {"chair": [0, 1], "desk": [1, 1], "fan": [2, 3], "tip": [5, 1], "drop": [6, 1], "wreck": [7, 1], "blanket": [8, 1], "tug": [9, 2], "heap": [11, 1]}})

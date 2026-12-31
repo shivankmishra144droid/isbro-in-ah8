@@ -53,8 +53,8 @@ const SCENES = [
 ]
 
 let scene = null, nextScene = Date.now() + 14000, queue = [], ate = false
-const sheets = {}
-const picture = (who) => (sheets[who] ??= new Promise((done) => { const im = new Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = `sprites/act-${who === 'c' ? 'curie' : 'small'}.png` }))
+const sheets = {}, SHEETS = { c: ['curie', 42, 30], s: ['small', 46, 44] }       // each picture, and the size of its frames
+const picture = (who) => (sheets[who] ??= new Promise((done) => { const im = new Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = `sprites/act-${SHEETS[who][0]}.png` }))
 const between = (v, t, normal) => (v === undefined ? normal : Array.isArray(v) ? v[0] + (v[1] - v[0]) * t : v)
 /** Draws one moment of a scene. */
 function drawBeat(g, art, beat, t, clock) {
@@ -65,7 +65,7 @@ function drawBeat(g, art, beat, t, clock) {
       const rows = PROPS[pose], left = px - (rows[0].length >> 1), top = GROUND - Math.round(h) - rows.length
       rows.forEach((row, y) => [...row].forEach((ch, i) => { if (ch !== '.') { g.fillStyle = PROP_COLOURS[ch]; g.fillRect(left + i, top + y, 1, 1) } })); continue
     }
-    const [first, n] = POSES[who][pose], [w, tall] = who === 'c' ? [42, 30] : [46, 44], frame = first + Math.floor(clock * (pose === 'sleep' ? 2 : pose === 'roll' ? 10 : 6)) % n
+    const [first, n] = POSES[who][pose], [, w, tall] = SHEETS[who], frame = first + Math.floor(clock * (pose === 'sleep' ? 2 : pose === 'roll' ? 10 : 6)) % n
     g.save(); g.translate(px, GROUND - Math.round(h)); g.scale(o.flip ? -size : size, size)
     if (o.spin) { g.translate(0, -tall / 2); g.rotate(Math.floor(clock * 9) * Math.PI / 2); g.translate(0, tall / 2) }
     g.drawImage(art[who], frame * w, 0, w, tall, -w / 2, -tall, w, tall); g.restore()
@@ -83,9 +83,10 @@ const stillFor = (d) => (d?.since && (d.state === 'at_ah8' || d.state === 'at_ho
 const HUNGRY_AFTER = 3600
 async function playScene(s) {
   if (scene || calm || him.el.hidden) return
-  const mine = scene = { s }, art = { c: await picture('c'), s: await picture('s') }
+  const mine = scene = { s }, art = {}
+  for (const who of new Set(['c', 's', ...s.cast ?? []])) art[who] = await picture(who)
   if (scene !== mine) return
-  if (!art.c || !art.s) { scene = null; return }
+  if (Object.values(art).includes(null)) { scene = null; return }
   const el = Object.assign(document.createElement('div'), { className: 'stage' }), c = Object.assign(document.createElement('canvas'), { width: STAGE_W, height: STAGE_H }), say = document.createElement('b')
   el.append(c, say); $('pins').append(el); mine.el = el
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false
@@ -104,7 +105,7 @@ async function playScene(s) {
       const i = starts.findLastIndex((t) => t <= clock)
       if (i !== at) {
         at = i; say.textContent = s.beats[i][1]; say.hidden = !s.beats[i][1]
-        if (/GULP|THUD|SPLAT|STRIKE|slurp/.test(s.beats[i][1])) { tune('thud'); screen_.classList.remove('thud'); void screen_.offsetWidth; screen_.classList.add('thud') } else if (/BU+RP|Ptoo|POP|boing/i.test(s.beats[i][1])) tune('burp')
+        if (/GULP|THUD|SPLAT|STRIKE|slurp|CRASH/.test(s.beats[i][1])) { tune('thud'); screen_.classList.remove('thud'); void screen_.offsetWidth; screen_.classList.add('thud') } else if (/BU+RP|Ptoo|POP|boing/i.test(s.beats[i][1])) tune('burp')
       }
       drawBeat(g, art, s.beats[i], (clock - starts[i]) / s.beats[i][0], clock)
     }
